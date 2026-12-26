@@ -1,6 +1,9 @@
-package otsumami;
+package otsumami.controller;
 
 import java.util.Random;
+
+import otsumami.model.character.SnackMonster;
+import otsumami.model.skill.Move;
 
 public class Battle {
 
@@ -22,11 +25,11 @@ public class Battle {
 	    do {
 	        int index = rand.nextInt(enemy.getMoves().length);
 	        enemyMove = enemy.getMoves()[index];
-	    } while (enemyMove.special && enemy.isSpecialUsed());
+	    } while (enemyMove.isSpecial() && enemy.isSpecialUsed());
 
-	    if (enemyMove.selfOnly) {
+	    if (enemyMove.isSelfOnly()) {
 	        enemyTarget = enemy;
-	    } else if (enemyMove.name.equals("ウスターソースをかける")) {
+	    } else if (enemyMove.getName().equals("ウスターソースをかける")) {
 	        enemyTarget = player;
 	    } else if (rand.nextInt(2) == 0) {
 	        enemyTarget = enemy;
@@ -41,24 +44,24 @@ public class Battle {
 	public void useMove(SnackMonster user, SnackMonster target, SnackMonster opponent, Move move) {
 
 		// 自分専用技の使用制限
-		if (move.selfOnly && user != target) {
+		if (move.isSelfOnly() && user != target) {
 			System.out.println("この技は自分にしか使えない！");
 			return;
 		}
 
 		// 必殺技は1バトル1回だけ（3匹とも各1種類）
-		if (move.special && user.isSpecialUsed()) {
+		if (move.isSpecial() && user.isSpecialUsed()) {
 			System.out.println("必殺技はもう使い切った！");
 			return;
 		}
-		if (move.special) {
+		if (move.isSpecial()) {
 			user.markSpecialUsed();
 		}
 
-		System.out.println(user.getName() + "の「" + move.name + "」！");
+		System.out.println(user.getName() + "の「" + move.getName() + "」！");
 
 		// チョコラのギャンブル技：1/2の確率で +45 または -15
-		if (move.name.equals("禁断のカカオ")) {
+		if (move.getName().equals("禁断のカカオ")) {
 			if (luck.nextInt(2) == 0) {
 				user.addTaste(45);
 				System.out.println("大成功！ 禁断のカカオが奇跡の味に！ +45点！");
@@ -71,7 +74,7 @@ public class Battle {
 
 		// チョコラの逆転必殺技：相手との点差で得点が変わる
 		//        opponentは技の使用者にとっての相手を見る変数
-		if (move.name.equals("テンパリング")) {
+		if (move.getName().equals("テンパリング")) {
 			int gap = opponent.getTasteScore() - user.getTasteScore();
 			int bonus;
 			if (gap <= 0) {
@@ -90,29 +93,29 @@ public class Battle {
 
 		// 通常技は基本威力から -5〜+5 だけ変動する
 		// 必殺技は威力固定（絶妙な塩ゆで／ウスターソース）
-		int power = move.power;
-		if (!move.special) {
+		int power = move.getPower();
+		if (!move.isSpecial()) {
 			power += luck.nextInt(10) - 5;
-			//            System.out.println("今回の威力：" + power + "（基本威力：" + move.power + "）");
+			//            System.out.println("今回の威力：" + power + "（基本威力：" + move.getPower() + "）");
 		}
 
 		// 好相性
-		boolean good = (target.getType().equals(move.type) ||
-				(target.getType().equals("塩") && move.type.equals("辛")) ||
-				(target.getType().equals("揚げ") && move.type.equals("塩")) ||
-				(target.getType().equals("揚げ") && move.type.equals("酸味")) ||
-				(target.getType().equals("辛") && move.type.equals("酸味")) ||
-				(target.getType().equals("辛") && move.type.equals("ソース")) ||
-				(target.getType().equals("スイーツ") && move.type.equals("塩")));
+		boolean good = (target.getType().equals(move.getType()) ||
+				(target.getType().equals("塩") && move.getType().equals("辛")) ||
+				(target.getType().equals("揚げ") && move.getType().equals("塩")) ||
+				(target.getType().equals("揚げ") && move.getType().equals("酸味")) ||
+				(target.getType().equals("辛") && move.getType().equals("酸味")) ||
+				(target.getType().equals("辛") && move.getType().equals("ソース")) ||
+				(target.getType().equals("スイーツ") && move.getType().equals("塩")));
 
 		// 弱点：酸味が塩・スイーツに強い、という相性を追加
-		boolean weak = ((target.getType().equals("塩") && move.type.equals("ソース")) ||
-				(target.getType().equals("塩") && move.type.equals("酸味")) ||
-				(target.getType().equals("揚げ") && move.type.equals("スイーツ")) ||
-				(target.getType().equals("辛") && move.type.equals("スイーツ")) ||
-				(target.getType().equals("スイーツ") && move.type.equals("辛")) ||
-				(target.getType().equals("スイーツ") && move.type.equals("ソース")) ||
-				(target.getType().equals("スイーツ") && move.type.equals("酸味")));
+		boolean weak = ((target.getType().equals("塩") && move.getType().equals("ソース")) ||
+				(target.getType().equals("塩") && move.getType().equals("酸味")) ||
+				(target.getType().equals("揚げ") && move.getType().equals("スイーツ")) ||
+				(target.getType().equals("辛") && move.getType().equals("スイーツ")) ||
+				(target.getType().equals("スイーツ") && move.getType().equals("辛")) ||
+				(target.getType().equals("スイーツ") && move.getType().equals("ソース")) ||
+				(target.getType().equals("スイーツ") && move.getType().equals("酸味")));
 
 		// おいしさを計算
 		if (user == target && good) {

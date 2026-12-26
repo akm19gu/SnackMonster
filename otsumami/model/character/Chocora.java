@@ -1,4 +1,7 @@
-package otsumami;
+package otsumami.model.character;
+
+import otsumami.controller.Battle;
+import otsumami.model.skill.Move;
 
 public class Chocora extends SnackMonster {
 
@@ -9,6 +12,8 @@ public class Chocora extends SnackMonster {
 		    new Move("禁断のカカオ", "スイーツ", 0, true, false)
 		});
 	}
+	
+
 
 	@Override
 	public void tacticalTurn(Battle battle, SnackMonster player, int round) {
@@ -23,9 +28,9 @@ public class Chocora extends SnackMonster {
 
 	    // 追いショコラで稼げる目安
 	    Move normalMove = getMoves()[0];
-	    int normalGain = Math.round(normalMove.power * 1.5f);
+	    int normalGain = Math.round(normalMove.getPower() * 1.5f);
 	    if (player.getName().equals("カラアゲン")) {
-	        normalGain = normalMove.power * 2;
+	        normalGain = normalMove.getPower() * 2;
 	    }
 
 	    // 最終ラウンドのギャンブル

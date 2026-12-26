@@ -1,4 +1,7 @@
-package otsumami;
+package otsumami.model.character;
+
+import otsumami.controller.Battle;
+import otsumami.model.skill.Move;
 
 public class Edamamen extends SnackMonster {
 

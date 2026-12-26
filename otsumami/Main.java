@@ -1,5 +1,6 @@
-
 package otsumami;
+
+import otsumami.controller.Game;
 
 public class Main {
 

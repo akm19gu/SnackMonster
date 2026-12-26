@@ -1,9 +1,18 @@
-package otsumami;
+package otsumami.controller;
 
 import java.util.Random;
 import java.util.Scanner;
 
+import otsumami.model.character.Chocora;
+import otsumami.model.character.Edamamen;
+import otsumami.model.character.Karaagen;
+import otsumami.model.character.SnackMonster;
+import otsumami.model.skill.Move;
+
+
 public class Game {
+	
+//	Mainが直接参照するメソッド「start()」は一番最後に記述。
 
     // 入力チェック用
     static int readChoice(Scanner sc, int max) {
@@ -26,7 +35,7 @@ public class Game {
         }
     }
 
-
+//    ゲーム開始時、おつモンを一体選ぶためのメソッド
 		SnackMonster selectPlayer(Scanner sc) {
 		
 
@@ -63,7 +72,7 @@ public class Game {
 		    }
 		}
 		
-	
+//	キャラ選択で「おつモン図鑑」を開いた際の、キャラ紹介メソッド
 			void showMonsterInfo() {
 			
 			    System.out.println("===== おつモン図鑑（説明） =====");
@@ -116,10 +125,11 @@ public class Game {
 			}
 
 
-
+//	相手のおつモンを選出するメソッド
     SnackMonster selectEnemy(SnackMonster player, Random rand) {
 
 //    	乱数を生成し、選ばれなかったおつモンをニブイチで選出
+//    	プレイヤーが...であれば、という形で乱数をあてはめて抽選する
         int enemyChoice = rand.nextInt(2);
 
         SnackMonster enemy;
@@ -157,6 +167,7 @@ public class Game {
         return enemy;
     }
 
+//    プレイヤーのターンの流れと行動を規定するメソッド
     void playerTurn(
             Scanner sc,
             SnackMonster player,
@@ -172,10 +183,10 @@ public class Game {
 //		技をリストから要素として取り出す
 //		labelを定義（ex. "1. 追いショコラ"）
 		for (Move move : player.getMoves()) {
-		    String label = number + ". " + move.name;
+		    String label = number + ". " + move.getName();
 		    
 //		    specialUsedがtrueであれば、必殺技を使用済みで表示
-		    if (move.special) {		
+		    if (move.isSpecial()) {		
 		        if (player.isSpecialUsed()) {
 		            label += "（使用済み）";
 		        } else {
@@ -190,30 +201,32 @@ public class Game {
 		}
 
 
-        // ① 入力を受け取る
+        // 入力を受け取る
         Move selectedMove;
         while (true) {
 //        	static int readChoice(Scanner sc, int max)より
             int moveChoice = readChoice(sc, player.getMoves().length);
-//            要素なので受け取った入力からmoveChoiceから-1する必要がある
+//            要素数なので受け取った入力からmoveChoiceから-1する必要がある
             selectedMove = player.getMoves()[moveChoice - 1];
-            if (!selectedMove.special || !player.isSpecialUsed()) {
+            if (!selectedMove.isSpecial() || !player.isSpecialUsed()) {
                 break;
             }
             System.out.println("その必殺技はもう使い切ったのじゃ！ 選び直すのじゃ！");
         }
 
-        System.out.println("選んだ技：" + selectedMove.name);
+        System.out.println("選んだ技：" + selectedMove.getName());
 
         // 技の対象を決める
         SnackMonster target;
 
-        if (selectedMove.selfOnly) {
+        if (selectedMove.isSelfOnly()) {
 
             // 自分専用技なら自動的に自分を対象にする
             target = player;
 
-        } else if (selectedMove.name.equals("ウスターソースをかける")) {
+       /*     今回はおつモンが3匹のため以下の処理を記述してあるが、おつモンが増えた場合は「妨害技かどうか」
+            あるいは、技の対象を定めたパラメータを設定し、selfOnlyを含めてまとめる必要がある */
+        } else if (selectedMove.getName().equals("ウスターソースをかける")) {
 
             // 妨害型の必殺技は相手が対象
             target = enemy;
@@ -237,6 +250,7 @@ public class Game {
         battle.useMove(player, target, enemy, selectedMove);
     }
 
+    
     void showResult(SnackMonster player, SnackMonster enemy) {
         // 最終結果を表示
         System.out.println("===== バトル終了 =====");
@@ -256,7 +270,6 @@ public class Game {
     }
 
     // 処理の区切りを表示し、1.5秒待機する
-//    ここオーバーテクンロジー
     void pause() {
 
         System.out.println("------------------------------");
@@ -268,7 +281,8 @@ public class Game {
         }
     }
 
-
+//Mainクラスからこのメソッドが呼び出され、ゲーム開始（ゲーム進行を管理するメソッドです）
+//    while trueのあいだ、おつモン選択→敵の抽選→おつモンバトル→再プレイするか質問を繰り返す
 public void start() {
 
     Scanner sc = new Scanner(System.in);
